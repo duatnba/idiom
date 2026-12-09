@@ -419,7 +419,7 @@
     background: #fff6dc;
     box-shadow: 0 0 0 2px rgba(217, 155, 38, 0.35);
   }
-  .gender-card img { height: 90px; width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.22)); }
+  .gender-card img { height: 155px; width: auto; max-width: 100%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.26)); }
   .gender-card span { font-weight: 800; font-size: 0.88rem; }
 
   .lobby-actions {
@@ -670,11 +670,12 @@
   /* Enlarged Character Stage (Right Below HP Bar) */
   .fighter-stage {
     flex: 1;
-    min-height: 160px;
+    min-height: 210px;
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
+    overflow: visible;
   }
 
   .qi-aura {
@@ -702,8 +703,8 @@
   }
 
   .avatar-wrap {
-    width: clamp(175px, 24vw, 265px);
-    height: clamp(190px, 27vh, 285px);
+    width: clamp(320px, 42vw, 520px);
+    height: clamp(320px, 44vh, 540px);
     position: relative;
     z-index: 5;
     display: flex;
