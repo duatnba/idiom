@@ -634,7 +634,7 @@
     backdrop-filter: blur(5px);
     border: 3.5px solid var(--wood);
     border-radius: 22px;
-    padding: 12px 14px;
+    padding: 12px 14px clamp(60px, 8.5vh, 84px);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -665,7 +665,7 @@
   /* Enlarged Character Stage (Right Below HP Bar) */
   .fighter-stage {
     flex: 1;
-    min-height: 210px;
+    min-height: 165px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -698,8 +698,8 @@
   }
 
   .avatar-wrap {
-    width: clamp(320px, 42vw, 520px);
-    height: clamp(320px, 44vh, 540px);
+    width: clamp(300px, 40vw, 490px);
+    height: clamp(270px, 38vh, 470px);
     position: relative;
     z-index: 5;
     display: flex;
