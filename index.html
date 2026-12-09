@@ -465,7 +465,7 @@
   /* ================= REDESIGNED BATTLE SCREEN ================= */
   #battle-screen {
     flex-direction: column;
-    padding: 10px 14px 14px;
+    padding: 48px 14px 14px;
     gap: 10px;
     position: relative;
   }
@@ -495,20 +495,15 @@
   /* Ornate Top HUD */
   .battle-hud {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     background: linear-gradient(180deg, rgba(48, 30, 19, 0.92) 0%, rgba(28, 17, 11, 0.94) 100%);
     border: 3px solid var(--gold);
     border-radius: 18px;
-    padding: 10px 16px;
+    padding: 10px 18px;
     color: #fff8e7;
     box-shadow: 0 8px 26px rgba(0,0,0,0.55), inset 0 0 18px rgba(217, 155, 38, 0.15);
-    padding-right: 190px;
-  }
-
-  @media (max-width: 860px) {
-    .battle-hud { padding-right: 16px; padding-top: 44px; }
   }
 
   .hp-block {
@@ -1040,8 +1035,8 @@
 
   .cd-ring-wrap {
     position: relative;
-    width: 220px;
-    height: 220px;
+    width: min(290px, 82vw);
+    height: min(290px, 82vw);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1064,13 +1059,17 @@
     font-size: 6.5rem;
     font-weight: 900;
     color: #fff6d6;
+    text-align: center;
+    line-height: 1;
+    white-space: nowrap;
     text-shadow: 0 6px 0 #8c2228, 0 0 36px rgba(245, 158, 11, 0.95);
     animation: slamIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .cd-number.go {
-    font-size: 4.2rem;
+    font-size: clamp(3rem, 7vw, 4rem);
     color: #fde047;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.04em;
+    padding-left: 0.04em;
   }
   @keyframes slamIn {
     0% { transform: scale(2.4); opacity: 0; }
