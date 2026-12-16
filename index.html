@@ -1335,6 +1335,11 @@
               <button type="button" class="pill-btn active" data-speed="normal">進階<small>適中</small></button>
               <button type="button" class="pill-btn" data-speed="fast">宗師<small>極快</small></button>
             </div>
+            <div style="font-size:0.8rem; font-weight:700; margin:8px 0 4px; color:var(--ink-soft);">電腦位置：</div>
+            <div class="pill-group" id="ai-side-group">
+              <button type="button" class="pill-btn" data-aiside="left">左邊為 AI</button>
+              <button type="button" class="pill-btn active" data-aiside="right">右邊為 AI</button>
+            </div>
           </div>
         </div>
 
@@ -1465,6 +1470,9 @@
           <p id="q-meaning-left" class="q-meaning serif">比武即將開始…</p>
         </div>
         <div class="options-grid" id="options-left"></div>
+        <div class="ai-lock-badge" id="ai-lock-badge-left">
+          <span class="ai-lock-pill">🤖 電腦俠客出招思考中…</span>
+        </div>
         <div class="cooldown-overlay" id="cooldown-left">
           <div class="cd-icon">💫</div>
           <div class="cd-text">破綻暈眩！2.0 秒 (-5 HP)</div>
@@ -1486,7 +1494,7 @@
           <p id="q-meaning-right" class="q-meaning serif">比武即將開始…</p>
         </div>
         <div class="options-grid" id="options-right"></div>
-        <div class="ai-lock-badge" id="ai-lock-badge">
+        <div class="ai-lock-badge" id="ai-lock-badge-right">
           <span class="ai-lock-pill">🤖 電腦俠客出招思考中…</span>
         </div>
         <div class="cooldown-overlay" id="cooldown-right">
@@ -4466,6 +4474,7 @@ function updateDifficultyCounts() {
 const config = {
   mode: '2p',
   aiSpeed: 'normal',
+  aiSide: 'right',
   diff: 'low',
   leftGender: 'male',
   rightGender: 'female',
@@ -4548,11 +4557,14 @@ function updateLotteryUI() {
   document.getElementById('lotto-res-right').textContent =
     config.rightNumber ? `右方：${config.rightNumber} 號` : '右方：尚未抽籤';
 
+  const isLeftAI = config.mode === 'ai' && config.aiSide === 'left';
+  const isRightAI = config.mode === 'ai' && config.aiSide === 'right';
+  const lBase = isLeftAI ? '左方電腦（AI 俠客）' : '左方選手';
+  const rBase = isRightAI ? '右方電腦（AI 俠客）' : '右方選手';
   document.getElementById('left-player-title').textContent =
-    config.leftNumber ? `左方選手（${config.leftNumber} 號）` : '左方選手（甲方）';
-  const rBase = config.mode === 'ai' ? '右方電腦（AI 俠客）' : '右方選手';
+    config.leftNumber ? `${lBase}（${config.leftNumber} 號）` : (isLeftAI ? lBase : '左方選手（甲方）');
   document.getElementById('right-player-title').textContent =
-    config.rightNumber ? `${rBase}（${config.rightNumber} 號）` : (config.mode === 'ai' ? rBase : '右方選手（乙方）');
+    config.rightNumber ? `${rBase}（${config.rightNumber} 號）` : (isRightAI ? rBase : '右方選手（乙方）');
 }
 
 function drawTwoNumbers() {
@@ -4628,6 +4640,15 @@ function initLobby() {
       document.querySelectorAll('#ai-speed-group .pill-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       config.aiSpeed = btn.dataset.speed;
+    });
+  });
+
+  document.querySelectorAll('#ai-side-group .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#ai-side-group .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      config.aiSide = btn.dataset.aiside;
+      updateLotteryUI();
     });
   });
 
@@ -4758,6 +4779,8 @@ function startBattle() {
 
   const leftNumLabel = config.leftNumber ? `${config.leftNumber}號 ` : '';
   const rightNumLabel = config.rightNumber ? `${config.rightNumber}號 ` : '';
+  const isLeftAI = config.mode === 'ai' && config.aiSide === 'left';
+  const isRightAI = config.mode === 'ai' && config.aiSide === 'right';
 
   battle = {
     active: false, // Becomes true after 3-second countdown!
@@ -4767,7 +4790,7 @@ function startBattle() {
     pool: shuffle(pool),
     poolIdx: 0,
     left: {
-      name: `左方 ${leftNumLabel}${config.leftGender === 'male' ? '少俠' : '女俠'}`,
+      name: `${isLeftAI ? 'AI ' : '左方 '}${leftNumLabel}${config.leftGender === 'male' ? '少俠' : '女俠'}`,
       gender: config.leftGender,
       hp: 150,
       combo: 0,
@@ -4777,7 +4800,7 @@ function startBattle() {
       cdTimer: null
     },
     right: {
-      name: `${config.mode === 'ai' ? 'AI ' : '右方 '}${rightNumLabel}${config.rightGender === 'male' ? '少俠' : '女俠'}`,
+      name: `${isRightAI ? 'AI ' : '右方 '}${rightNumLabel}${config.rightGender === 'male' ? '少俠' : '女俠'}`,
       gender: config.rightGender,
       hp: 150,
       combo: 0,
@@ -4805,7 +4828,8 @@ function startBattle() {
   document.getElementById('options-left').innerHTML = '';
   document.getElementById('options-right').innerHTML = '';
 
-  document.getElementById('ai-lock-badge').classList.toggle('show', config.mode === 'ai');
+  document.getElementById('ai-lock-badge-left').classList.toggle('show', isLeftAI);
+  document.getElementById('ai-lock-badge-right').classList.toggle('show', isRightAI);
   document.getElementById('cooldown-left').classList.remove('show');
   document.getElementById('cooldown-right').classList.remove('show');
   document.getElementById('timer-box').classList.remove('urgent');
@@ -4931,7 +4955,7 @@ function renderSideOptions(side, options) {
     btn.type = 'button';
     btn.className = 'opt-btn serif';
     btn.textContent = idiomText;
-    if (side === 'right' && config.mode === 'ai') {
+    if (config.mode === 'ai' && side === config.aiSide) {
       btn.disabled = true;
     } else {
       btn.addEventListener('pointerdown', e => {
@@ -4953,16 +4977,17 @@ function scheduleAI() {
   const [minMs, maxMs, acc] = speedMap[config.aiSpeed] || speedMap.normal;
   const delay = minMs + Math.random() * (maxMs - minMs);
 
+  const aiSide = config.aiSide;
   aiTimeout = setTimeout(() => {
     if (!battle || !battle.active || battle.roundLocked) return;
-    if (battle.right.locked) { scheduleAI(); return; }
+    if (battle[aiSide].locked) { scheduleAI(); return; }
     const isCorrect = Math.random() < acc;
     const chosen = isCorrect
       ? battle.currentQ.target.idiom
       : battle.currentQ.options.find(o => o !== battle.currentQ.target.idiom);
-    const btns = Array.from(document.querySelectorAll('#options-right .opt-btn'));
+    const btns = Array.from(document.querySelectorAll(`#options-${aiSide} .opt-btn`));
     const btn = btns.find(b => b.textContent === chosen);
-    handleAnswer('right', chosen, btn);
+    handleAnswer(aiSide, chosen, btn);
   }, delay);
 }
 
@@ -5043,7 +5068,7 @@ function handleAnswer(side, chosenIdiom, btnEl) {
       avatar.classList.remove('anim-dizzy');
       avatar.classList.add('anim-idle');
       if (battle.active) setAvatarMood(side, 'normal');
-      if (side === 'right' && config.mode === 'ai' && battle.active && !battle.roundLocked) {
+      if (config.mode === 'ai' && side === config.aiSide && battle.active && !battle.roundLocked) {
         scheduleAI();
       }
     }, 2000);
