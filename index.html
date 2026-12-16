@@ -638,7 +638,7 @@
     backdrop-filter: blur(5px);
     border: 3.5px solid var(--wood);
     border-radius: 22px;
-    padding: 8px 12px clamp(34px, 6.2vh, 74px);
+    padding: 8px 12px clamp(18px, 4vh, 48px);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -671,8 +671,9 @@
   .fighter-stage {
     flex: 1 1 0;
     min-height: 0;
+    max-height: 36dvh;
     width: 100%;
-    padding: 4px 0;
+    padding: 2px 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -736,11 +737,12 @@
     .timer-box { min-width: 72px; padding: 4px 10px; }
     .timer-value { font-size: 1.55rem; }
     .battle-stage { gap: 8px; }
-    .fighter-zone { padding: 6px 8px clamp(16px, 4vh, 48px); border-radius: 16px; }
+    .fighter-zone { padding: 6px 8px clamp(14px, 3vh, 32px); border-radius: 16px; }
+    .fighter-stage { max-height: 29dvh; }
     .side-question-box { padding: 6px 8px; margin-bottom: 6px; }
-    .q-meaning { font-size: clamp(0.88rem, 2.6vw, 1.18rem); }
+    .q-meaning { font-size: clamp(0.88rem, 2.6vw, 1.15rem); }
     .options-grid { gap: 6px; }
-    .opt-btn { min-height: clamp(42px, 6vh, 56px); padding: 7px 4px; font-size: clamp(0.92rem, 2.8vw, 1.35rem); }
+    .opt-btn { flex-direction: row; min-height: clamp(38px, 5.2vh, 48px); padding: 6px 6px; font-size: clamp(1.02rem, 3.6vw, 1.32rem); }
     .vs-emblem { width: 46px; height: 46px; font-size: 1.05rem; }
   }
   .avatar-wrap.mood-attack img.char-portrait {
@@ -841,10 +843,12 @@
     justify-content: center;
     gap: 8px;
     align-items: center;
-    font-size: 0.76rem;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    font-size: 0.78rem;
     font-weight: 700;
     color: var(--ink-soft);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
 
   .q-tag {
@@ -853,6 +857,8 @@
     padding: 2px 9px;
     border-radius: 999px;
     font-size: 0.72rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .q-meaning {
@@ -860,14 +866,15 @@
     font-size: clamp(1rem, 1.75vw, 1.38rem);
     font-weight: 900;
     color: var(--ink);
-    line-height: 1.35;
+    line-height: 1.38;
+    text-align: left;
   }
 
-  /* 4 Option Buttons */
+  /* 4 Option Buttons (1x4 vertical stack) */
   .options-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: 1fr;
+    gap: 8px;
     position: relative;
     z-index: 6;
   }
@@ -876,19 +883,23 @@
     background: linear-gradient(180deg, #ffffff 0%, #f5ebd4 100%);
     border: 2.5px solid var(--wood);
     border-radius: 14px;
-    padding: 13px 10px;
-    min-height: 64px;
-    font-size: clamp(1.12rem, 2vw, 1.65rem);
+    padding: 9px 10px;
+    min-height: 48px;
+    width: 100%;
+    font-size: clamp(1.12rem, 2vw, 1.55rem);
     font-weight: 900;
     color: var(--ink);
     cursor: pointer;
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
     box-shadow: 0 4px 0 #8c6642;
     transition: transform 0.08s, background 0.12s;
     touch-action: manipulation;
   }
+  .opt-btn .id-half { display: inline-block; }
   .opt-btn:hover:not(:disabled) { background: #fff8e3; }
   .opt-btn:active:not(:disabled) {
     transform: translateY(3px);
@@ -1464,7 +1475,7 @@
         </div>
         <div class="side-question-box">
           <div class="q-meta">
-            <span class="q-tag" id="q-diff-badge-left">初階題庫</span>
+            <span class="q-tag" id="q-diff-badge-left">初階</span>
             <span id="q-round-badge-left">準備中</span>
           </div>
           <p id="q-meaning-left" class="q-meaning serif">比武即將開始…</p>
@@ -1488,7 +1499,7 @@
         </div>
         <div class="side-question-box">
           <div class="q-meta">
-            <span class="q-tag" id="q-diff-badge-right">初階題庫</span>
+            <span class="q-tag" id="q-diff-badge-right">初階</span>
             <span id="q-round-badge-right">準備中</span>
           </div>
           <p id="q-meaning-right" class="q-meaning serif">比武即將開始…</p>
@@ -4818,9 +4829,9 @@ function startBattle() {
 
   document.getElementById('hud-left-name').textContent = battle.left.name;
   document.getElementById('hud-right-name').textContent = battle.right.name;
-  const diffLabel = config.diff === 'low' ? '初階（低）' : config.diff === 'medium' ? '中階（中）' : '高階（高）';
-  document.getElementById('q-diff-badge-left').textContent = `${diffLabel}題庫`;
-  document.getElementById('q-diff-badge-right').textContent = `${diffLabel}題庫`;
+  const diffLabel = config.diff === 'low' ? '初階' : config.diff === 'medium' ? '中階' : '高階';
+  document.getElementById('q-diff-badge-left').textContent = diffLabel;
+  document.getElementById('q-diff-badge-right').textContent = diffLabel;
   document.getElementById('q-round-badge-left').textContent = '準備出招';
   document.getElementById('q-round-badge-right').textContent = '準備出招';
   document.getElementById('q-meaning-left').textContent = '倒數結束後立即出題！';
@@ -4954,7 +4965,12 @@ function renderSideOptions(side, options) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'opt-btn serif';
-    btn.textContent = idiomText;
+    btn.dataset.idiom = idiomText;
+    if (idiomText.length === 4) {
+      btn.innerHTML = `<span class="id-half">${idiomText.slice(0, 2)}</span><span class="id-half">${idiomText.slice(2, 4)}</span>`;
+    } else {
+      btn.textContent = idiomText;
+    }
     if (config.mode === 'ai' && side === config.aiSide) {
       btn.disabled = true;
     } else {
@@ -4986,7 +5002,7 @@ function scheduleAI() {
       ? battle.currentQ.target.idiom
       : battle.currentQ.options.find(o => o !== battle.currentQ.target.idiom);
     const btns = Array.from(document.querySelectorAll(`#options-${aiSide} .opt-btn`));
-    const btn = btns.find(b => b.textContent === chosen);
+    const btn = btns.find(b => (b.dataset.idiom || b.textContent) === chosen);
     handleAnswer(aiSide, chosen, btn);
   }, delay);
 }
