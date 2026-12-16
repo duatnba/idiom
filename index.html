@@ -671,7 +671,7 @@
   .fighter-stage {
     flex: 1 1 0;
     min-height: 0;
-    max-height: 36dvh;
+    max-height: 44dvh;
     width: 100%;
     padding: 2px 0;
     display: flex;
@@ -729,7 +729,11 @@
     transition: filter 0.2s;
   }
 
-  @media (orientation: portrait), (max-height: 680px) {
+  .fighter-zone.narrow-opts .options-grid { grid-template-columns: 1fr; gap: 6px; }
+  .fighter-zone.narrow-opts .opt-btn { flex-direction: row; min-height: clamp(38px, 5.2vh, 48px); padding: 6px 6px; font-size: clamp(1.02rem, 3.6vw, 1.32rem); }
+  .fighter-zone.narrow-opts .fighter-stage { max-height: 29dvh; }
+
+  @media (orientation: portrait), (max-width: 900px), (max-height: 540px) {
     #battle-screen { padding: 44px 8px 8px; gap: 6px; }
     .battle-hud { padding: 7px 10px; gap: 8px; }
     .hp-label-row { font-size: 0.82rem; }
@@ -741,7 +745,7 @@
     .fighter-stage { max-height: 29dvh; }
     .side-question-box { padding: 6px 8px; margin-bottom: 0; }
     .q-meaning { font-size: clamp(0.88rem, 2.6vw, 1.15rem); }
-    .options-grid { gap: 6px; }
+    .options-grid { grid-template-columns: 1fr; gap: 6px; }
     .opt-btn { flex-direction: row; min-height: clamp(38px, 5.2vh, 48px); padding: 6px 6px; font-size: clamp(1.02rem, 3.6vw, 1.32rem); }
     .vs-emblem { width: 46px; height: 46px; font-size: 1.05rem; }
   }
@@ -870,11 +874,11 @@
     text-align: left;
   }
 
-  /* 4 Option Buttons (1x4 vertical stack) */
+  /* 4 Option Buttons (Default 2x2; switches to 1x4 on narrow/cramped screens) */
   .options-grid {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
     position: relative;
     z-index: 6;
   }
@@ -883,10 +887,10 @@
     background: linear-gradient(180deg, #ffffff 0%, #f5ebd4 100%);
     border: 2.5px solid var(--wood);
     border-radius: 14px;
-    padding: 9px 10px;
-    min-height: 48px;
+    padding: 12px 10px;
+    min-height: 60px;
     width: 100%;
-    font-size: clamp(1.12rem, 2vw, 1.55rem);
+    font-size: clamp(1.12rem, 2vw, 1.6rem);
     font-weight: 900;
     color: var(--ink);
     cursor: pointer;
@@ -4848,6 +4852,7 @@ function startBattle() {
   setAvatarMood('left', 'normal');
   setAvatarMood('right', 'normal');
   updateHUD();
+  updateResponsiveOptionsLayout();
 
   runPreBattleCountdown();
 }
@@ -5475,9 +5480,22 @@ async function parseXLSX(arrayBuffer) {
   return result;
 }
 
+function updateResponsiveOptionsLayout() {
+  const zl = document.getElementById('zone-left');
+  const zr = document.getElementById('zone-right');
+  if (!zl || !zr) return;
+  const isNarrow = zl.clientWidth > 0 && zl.clientWidth < 340;
+  zl.classList.toggle('narrow-opts', isNarrow);
+  zr.classList.toggle('narrow-opts', isNarrow);
+}
+
+window.addEventListener('resize', updateResponsiveOptionsLayout);
+window.addEventListener('orientationchange', () => setTimeout(updateResponsiveOptionsLayout, 120));
+
 window.addEventListener('DOMContentLoaded', () => {
   initLobby();
   initBankManager();
+  updateResponsiveOptionsLayout();
 });
 </script>
 </body>
