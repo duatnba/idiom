@@ -882,7 +882,9 @@
     font-weight: 900;
     letter-spacing: 0.04em;
   }
-  .q-answer-reveal.show { display: inline-flex; align-items: center; gap: 6px; }
+  .q-answer-reveal.show { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .q-answer-reveal.side-left { background: var(--jade); }
+  .q-answer-reveal.side-right { background: var(--crimson); }
 
   .shared-q-meaning {
     margin: 0;
@@ -1110,29 +1112,42 @@
   /* Option Buttons: Compact ~65% of previous height, full width, touch-safe min-height */
   .options-grid {
     flex: 0.75 1 0;
-    min-height: 132px;
+    min-height: 134px;
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
     gap: var(--opt-gap);
+    padding-bottom: 5px;
     position: relative;
     z-index: 6;
   }
   body.board-mode .options-grid {
-    min-height: 192px;
+    min-height: 196px;
   }
 
-  /* Container query: single column 1x4 only when a fighter zone itself is genuinely narrow */
+  /* Container query: single column 1x4 when a fighter zone is narrow (e.g., mobile 2P side-by-side) */
   @container (max-width: 310px) {
-    .options-grid {
-      grid-template-columns: 1fr;
-      grid-template-rows: repeat(4, 1fr);
-      gap: 6px;
+    .fighter-stage {
+      flex: 1 1 0;
+      min-height: 60px;
     }
-    .opt-btn {
-      font-size: clamp(1.05rem, 6cqw, 1.38rem);
+    .options-grid,
+    body.board-mode .options-grid {
+      flex: 0 0 auto;
+      min-height: 0;
+      grid-template-columns: 1fr;
+      grid-template-rows: repeat(4, 44px);
+      gap: 6px;
+      padding-bottom: 5px;
+    }
+    .opt-btn,
+    body.board-mode .opt-btn {
+      font-size: clamp(0.98rem, 11cqw, 1.28rem);
       min-height: 44px;
-      padding: 6px;
+      height: 44px;
+      padding: 4px 6px;
+      border-radius: 11px;
+      box-shadow: 0 4px 0 #7a5838;
     }
   }
 
@@ -1273,23 +1288,32 @@
     display: block;
   }
   #battle-screen.face-to-face .fighter-stage {
-    flex: 0.85 1 0;
-    min-height: 68px;
+    flex: 1 1 0;
+    min-height: 44px;
   }
-  #battle-screen.face-to-face .options-grid {
-    flex: 0.95 1 0;
-    min-height: 100px;
+  #battle-screen.face-to-face .options-grid,
+  body.board-mode #battle-screen.face-to-face .options-grid {
+    flex: 0 0 auto;
+    min-height: 0;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
+    grid-template-rows: repeat(2, 46px);
     gap: 7px;
+    padding-bottom: 5px;
   }
-  #battle-screen.face-to-face .opt-btn {
-    min-height: 46px;
-    font-size: clamp(1.06rem, 4.2vw, 1.4rem);
+  #battle-screen.face-to-face .opt-btn,
+  body.board-mode #battle-screen.face-to-face .opt-btn {
+    min-height: 44px;
+    height: 46px;
+    padding: 4px 6px;
+    border-radius: 12px;
+    font-size: clamp(1.02rem, 4.2vw, 1.32rem);
+    box-shadow: 0 4px 0 #7a5838;
   }
 
   @media (max-width: 720px) {
     #battle-screen { padding: calc(6px + var(--safe-top)) calc(8px + var(--safe-right)) calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left)); gap: 6px; }
+    .battle-stage { gap: 8px; }
+    .fighter-zone { padding: 6px 8px 8px; gap: 6px; border-radius: 15px; border-width: 2.5px; }
     .battle-hud { padding: 5px 8px; gap: 8px; border-radius: 13px; }
     .hp-state-chip { display: none; }
     .hp-track { height: 18px; }
@@ -3424,11 +3448,11 @@ function handleAnswer(side, chosenIdiom, btnEl) {
       if (b.dataset.idiom === target.idiom) b.classList.add('correct');
     });
 
-    // Show classroom answer confirmation + reading hint!
+    // Show concise side confirmation (keeps question banner single-line and clean)
     const revealEl = document.getElementById('shared-answer-reveal');
-    const readingNote = target.reading ? `（${target.reading}）` : '';
-    revealEl.textContent = `⚡ ${player.name} 搶先擊中！正解：${target.idiom}${readingNote}`;
-    revealEl.classList.add('show');
+    revealEl.textContent = side === 'left' ? '左方正確' : '右方正確';
+    revealEl.classList.remove('side-left', 'side-right');
+    revealEl.classList.add('show', side === 'left' ? 'side-left' : 'side-right');
 
     const oppSide = side === 'left' ? 'right' : 'left';
     const opp = battle[oppSide];
