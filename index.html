@@ -210,11 +210,11 @@
     font-weight: 500;
   }
 
-  /* 2-column desktop lobby grid */
+  /* 2-column top row + full-width bottom character selection */
   .lobby-main-grid {
     display: grid;
-    grid-template-columns: 1.08fr 0.92fr;
-    gap: 14px;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 12px;
     align-items: stretch;
   }
 
@@ -1383,7 +1383,7 @@
       </div>
 
       <div class="lobby-main-grid">
-        <!-- Left Column: Mode, Difficulty & Compact Lottery Machine -->
+        <!-- Top Left: Mode & Difficulty -->
         <div class="lobby-col">
           <div class="setup-box">
             <h3>⚔️ 對戰模式</h3>
@@ -1412,7 +1412,7 @@
             </div>
           </div>
 
-          <div class="setup-box">
+          <div class="setup-box" style="flex:1;">
             <h3>📜 成語難度（國高中精選四字成語）</h3>
             <div class="pill-group" id="diff-group">
               <button type="button" class="pill-btn active" data-diff="low">初階<small id="count-low">150 題</small></button>
@@ -1420,8 +1420,11 @@
               <button type="button" class="pill-btn" data-diff="high">高階<small id="count-high">150 題</small></button>
             </div>
           </div>
+        </div>
 
-          <div class="lottery-box">
+        <!-- Top Right: Compact Lottery Machine -->
+        <div class="lobby-col">
+          <div class="lottery-box" style="flex:1; justify-content:space-between;">
             <div class="lottery-header">
               <h3>🎋 選手抽籤機（1–30）<small style="font-weight:500; color:var(--ink-soft); font-size:0.74rem;">點選可排除</small></h3>
               <div class="lottery-controls">
@@ -1439,45 +1442,42 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- Right Column: Xianxia Character Selection & Rules -->
-        <div class="lobby-col">
-          <div class="char-select-row">
-            <div class="player-card left-side">
-              <div class="player-card-head">
-                <span id="left-player-title">左方選手（甲方）</span>
-                <span class="side-tag left">青霄宗</span>
-              </div>
-              <div class="gender-choices" id="left-gender-group">
-                <div class="gender-card active" data-gender="male">
-                  <div class="preview-portrait" data-char="male"></div>
-                  <span>青霄劍仙（男）</span>
-                </div>
-                <div class="gender-card" data-gender="female">
-                  <div class="preview-portrait" data-char="female"></div>
-                  <span>紅蓮仙子（女）</span>
-                </div>
-              </div>
+      <!-- Bottom Full-Width Row: Xianxia Character Selection -->
+      <div class="char-select-row">
+        <div class="player-card left-side">
+          <div class="player-card-head">
+            <span id="left-player-title">左方選手（甲方）</span>
+            <span class="side-tag left">青霄宗</span>
+          </div>
+          <div class="gender-choices" id="left-gender-group">
+            <div class="gender-card active" data-gender="male">
+              <div class="preview-portrait" data-char="male"></div>
+              <span>青霄劍仙（男）</span>
             </div>
-
-            <div class="player-card right-side">
-              <div class="player-card-head">
-                <span id="right-player-title">右方選手（乙方）</span>
-                <span class="side-tag right">緋焰閣</span>
-              </div>
-              <div class="gender-choices" id="right-gender-group">
-                <div class="gender-card" data-gender="male">
-                  <div class="preview-portrait" data-char="male"></div>
-                  <span>青霄劍仙（男）</span>
-                </div>
-                <div class="gender-card active" data-gender="female">
-                  <div class="preview-portrait" data-char="female"></div>
-                  <span>紅蓮仙子（女）</span>
-                </div>
-              </div>
+            <div class="gender-card" data-gender="female">
+              <div class="preview-portrait" data-char="female"></div>
+              <span>紅蓮仙子（女）</span>
             </div>
           </div>
+        </div>
 
+        <div class="player-card right-side">
+          <div class="player-card-head">
+            <span id="right-player-title">右方選手（乙方）</span>
+            <span class="side-tag right">緋焰閣</span>
+          </div>
+          <div class="gender-choices" id="right-gender-group">
+            <div class="gender-card" data-gender="male">
+              <div class="preview-portrait" data-char="male"></div>
+              <span>青霄劍仙（男）</span>
+            </div>
+            <div class="gender-card active" data-gender="female">
+              <div class="preview-portrait" data-char="female"></div>
+              <span>紅蓮仙子（女）</span>
+            </div>
+          </div>
         </div>
       </div>
 
