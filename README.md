@@ -76,16 +76,6 @@
 
 ---
 
-## 📂 專案檔案結構
-
-```text
-Idiom/
-├── xianxia_idiom_arena_v2.html   # 獨立單檔主程式（含內嵌 WebP 圖像、Web Audio 音效與 450 題庫）
-└── README.md                     # 專案說明文件
-```
-
----
-
 ## 🔧 技術特性
 
 - **零外部相依**：純原生 HTML5 / CSS3 / Vanilla JavaScript 實作。
