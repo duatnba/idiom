@@ -6,7 +6,7 @@
 
 ## 🚀 快速開始
 
-1. 下載本專案中的 `xianxia_idiom_arena_v2.html`。
+1. 下載本專案中的 `index.html`。
 2. 直接使用現代瀏覽器（Chrome、Edge、Safari、Firefox）雙擊開啟即可開始遊戲。
 3. 支援**完全離線執行**，無需連網載入外部字型、圖片或 CDN 套件。
 
