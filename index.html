@@ -4617,18 +4617,29 @@ function initLottery() {
 }
 
 function updateLotteryUI() {
+  const isAIMode = config.mode === 'ai';
+  const isLeftAI = isAIMode && config.aiSide === 'left';
+  const isRightAI = isAIMode && config.aiSide === 'right';
+  if (isLeftAI && config.leftNumber !== null) config.leftNumber = null;
+  if (isRightAI && config.rightNumber !== null) config.rightNumber = null;
+
   document.getElementById('lotto-excl-count').textContent = `已排除 ${excludedNumbers.size}`;
+  document.getElementById('btn-lotto-draw').textContent = isAIMode ? '🎲 抽籤（選 1 位）' : '🎲 抽籤（選 2 位）';
+
   document.querySelectorAll('#lottery-grid .lotto-num').forEach(btn => {
     const n = parseInt(btn.dataset.num, 10);
     btn.classList.toggle('excluded', excludedNumbers.has(n));
     btn.classList.toggle('picked-left', config.leftNumber === n);
     btn.classList.toggle('picked-right', config.rightNumber === n);
   });
-  document.getElementById('lotto-res-left').textContent = config.leftNumber ? `左方：${config.leftNumber} 號` : '左方：尚未抽籤';
-  document.getElementById('lotto-res-right').textContent = config.rightNumber ? `右方：${config.rightNumber} 號` : '右方：尚未抽籤';
 
-  const isLeftAI = config.mode === 'ai' && config.aiSide === 'left';
-  const isRightAI = config.mode === 'ai' && config.aiSide === 'right';
+  document.getElementById('lotto-res-left').textContent = isLeftAI
+    ? '左方：AI 劍仙'
+    : (config.leftNumber ? `左方：${config.leftNumber} 號` : '左方：尚未抽籤');
+  document.getElementById('lotto-res-right').textContent = isRightAI
+    ? '右方：AI 劍仙'
+    : (config.rightNumber ? `右方：${config.rightNumber} 號` : '右方：尚未抽籤');
+
   const lBase = isLeftAI ? '左方 AI' : '左方選手';
   const rBase = isRightAI ? '右方 AI' : '右方選手';
   document.getElementById('left-player-title').textContent = config.leftNumber ? `${lBase}（${config.leftNumber} 號）` : (isLeftAI ? '左方電腦（AI）' : '左方選手（甲方）');
@@ -4637,9 +4648,14 @@ function updateLotteryUI() {
 
 function drawTwoNumbers() {
   if (isDrawingLotto) return;
+  const isAIMode = config.mode === 'ai';
+  const needCount = isAIMode ? 1 : 2;
   const available = [];
   for (let n = 1; n <= 30; n++) if (!excludedNumbers.has(n)) available.push(n);
-  if (available.length < 2) { showToast('可抽選的號碼不足 2 個！'); return; }
+  if (available.length < needCount) {
+    showToast(`可抽選的號碼不足 ${needCount} 個！`);
+    return;
+  }
 
   SoundEngine.init();
   isDrawingLotto = true;
@@ -4652,22 +4668,38 @@ function drawTwoNumbers() {
   const rollTimer = setInterval(() => {
     btns.forEach(b => b.classList.remove('rolling'));
     const r1 = available[Math.floor(Math.random() * available.length)];
-    const r2 = available[Math.floor(Math.random() * available.length)];
     const b1 = btns.find(b => parseInt(b.dataset.num, 10) === r1);
-    const b2 = btns.find(b => parseInt(b.dataset.num, 10) === r2);
     if (b1) b1.classList.add('rolling');
-    if (b2) b2.classList.add('rolling');
+    if (!isAIMode) {
+      const r2 = available[Math.floor(Math.random() * available.length)];
+      const b2 = btns.find(b => parseInt(b.dataset.num, 10) === r2);
+      if (b2) b2.classList.add('rolling');
+    }
     SoundEngine.playLottoTick();
     if (++ticks >= 14) {
       clearInterval(rollTimer);
       btns.forEach(b => b.classList.remove('rolling'));
       const sh = shuffle(available);
-      config.leftNumber = sh[0];
-      config.rightNumber = sh[1];
+      if (isAIMode) {
+        if (config.aiSide === 'left') {
+          config.leftNumber = null;
+          config.rightNumber = sh[0];
+          SoundEngine.playLottoWin();
+          showToast(`抽籤結果：左方 AI 劍仙 vs 右方 ${config.rightNumber} 號`);
+        } else {
+          config.leftNumber = sh[0];
+          config.rightNumber = null;
+          SoundEngine.playLottoWin();
+          showToast(`抽籤結果：左方 ${config.leftNumber} 號 vs 右方 AI 劍仙`);
+        }
+      } else {
+        config.leftNumber = sh[0];
+        config.rightNumber = sh[1];
+        SoundEngine.playLottoWin();
+        showToast(`抽籤結果：左方 ${config.leftNumber} 號 vs 右方 ${config.rightNumber} 號`);
+      }
       isDrawingLotto = false;
       updateLotteryUI();
-      SoundEngine.playLottoWin();
-      showToast(`抽籤結果：左方 ${config.leftNumber} 號 vs 右方 ${config.rightNumber} 號`);
     }
   }, 75);
 }
